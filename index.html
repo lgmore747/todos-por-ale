@@ -71,7 +71,7 @@
       background: white;
     }
     .sitio { position: absolute; left: -9999px; height: 0; }
-    form button {
+    form button[type="submit"] {
       margin-top: 1rem;
       background: var(--boton);
       color: var(--boton-texto);
@@ -81,6 +81,26 @@
       font-size: 1rem;
     }
     form button:disabled { opacity: 0.6; cursor: wait; }
+    .transferencia {
+      background: var(--fondo);
+      border: 1px solid var(--linea);
+      border-radius: 12px;
+      padding: 0.85rem 0.95rem;
+      margin-bottom: 0.4rem;
+      line-height: 1.5;
+    }
+    .transferencia strong { display: block; color: var(--titulo); margin-bottom: 0.2rem; }
+    .transferencia p { margin: 0.15rem 0; }
+    .transferencia .lema { color: var(--suave); font-style: italic; font-size: 0.92rem; margin-top: 0.35rem; }
+    button.copiar {
+      margin-left: 0.4rem;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.85rem;
+      background: var(--tarjeta);
+      color: var(--tinta);
+      border: 1px solid var(--linea);
+      border-radius: 999px;
+    }
     .mensaje { margin-top: 0.9rem; border-radius: 12px; padding: 0.8rem 0.9rem; line-height: 1.4; }
     .ok { background: var(--ok); }
     .error { background: var(--error); }
@@ -101,6 +121,12 @@
     </nav>
 
     <form id="cargar">
+      <div class="transferencia">
+        <strong>Datos para transferir</strong>
+        <p>Banco: <b>Sudameris</b></p>
+        <p>Alias (Celular): <b>0985 880 745</b> <button type="button" id="copiar-alias" class="copiar">Copiar</button></p>
+        <p class="lema">«Hoy por Ale, mañana podés ser vos»</p>
+      </div>
       <label for="nombre">Nombre</label>
       <input id="nombre" name="nombre" autocomplete="name" required maxlength="80">
       <label for="correo">Correo</label>
@@ -178,9 +204,20 @@
       caja.textContent = texto;
     }
 
+    var btnCopiar = document.getElementById('copiar-alias');
+    btnCopiar.addEventListener('click', function () {
+      var listo = function () {
+        btnCopiar.textContent = 'Copiado';
+        setTimeout(function () { btnCopiar.textContent = 'Copiar'; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText('0985880745').then(listo).catch(function () {});
+      }
+    });
+
     formCargar.addEventListener('submit', function (evento) {
       evento.preventDefault();
-      var boton = formCargar.querySelector('button');
+      var boton = formCargar.querySelector('button[type="submit"]');
       var archivo = document.getElementById('comprobante').files[0];
       if (!archivo) {
         ponerMensaje('mensaje-carga', 'Adjuntá el comprobante SIPAP.', 'error');
