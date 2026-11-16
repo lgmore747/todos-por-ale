@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>¡Todos por Ale!</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --fondo: #f4efe6;
+      --tarjeta: #fffdf8;
+      --tinta: #1c1917;
+      --suave: #57534e;
+      --linea: #e7e0d4;
+      --titulo: #9a3412;
+      --boton: #1f6b4a;
+      --boton-texto: #fff;
+      --aviso: #fef3c7;
+      --ok: #ecfdf3;
+      --error: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--fondo);
+      color: var(--tinta);
+    }
+    main {
+      max-width: 34rem;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: 2.4rem;
+      line-height: 1.1;
+      color: var(--titulo);
+    }
+    .bajada, p, label, button, input, .resultado {
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    .bajada { color: var(--suave); margin: 0 0 1.5rem; line-height: 1.45; }
+    nav { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    nav button, form button {
+      border: 1px solid var(--linea);
+      background: transparent;
+      border-radius: 999px;
+      padding: 0.55rem 0.9rem;
+      cursor: pointer;
+    }
+    nav button[aria-selected="true"] {
+      background: var(--tinta);
+      color: white;
+      border-color: var(--tinta);
+    }
+    form, .resultado {
+      background: var(--tarjeta);
+      border: 1px solid var(--linea);
+      border-radius: 18px;
+      padding: 1.1rem;
+    }
+    label { display: block; font-size: 0.92rem; margin: 0.85rem 0 0.3rem; }
+    input {
+      width: 100%;
+      border: 1px solid var(--linea);
+      border-radius: 10px;
+      padding: 0.7rem 0.75rem;
+      font-size: 1rem;
+      background: white;
+    }
+    .sitio { position: absolute; left: -9999px; height: 0; }
+    form button {
+      margin-top: 1rem;
+      background: var(--boton);
+      color: var(--boton-texto);
+      border: 0;
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+      font-size: 1rem;
+    }
+    form button:disabled { opacity: 0.6; cursor: wait; }
+    .mensaje { margin-top: 0.9rem; border-radius: 12px; padding: 0.8rem 0.9rem; line-height: 1.4; }
+    .ok { background: var(--ok); }
+    .error { background: var(--error); }
+    .aviso { background: var(--aviso); }
+    .resultado { display: grid; gap: 0.7rem; }
+    .resultado article { border-top: 1px solid var(--linea); padding-top: 0.7rem; }
+    .resultado article:first-child { border-top: 0; padding-top: 0; }
+    .numeros { font-variant-numeric: tabular-nums; font-size: 1.35rem; margin: 0.2rem 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>¡Todos por Ale!</h1>
+    <p class="bajada">Cargá tu adhesión con el comprobante SIPAP. Los números llegan por correo cuando el comprobante queda revisado.</p>
+    <nav>
+      <button type="button" id="tab-cargar" aria-selected="true">Cargar adhesión</button>
+      <button type="button" id="tab-consultar" aria-selected="false">Consultar las mías</button>
+    </nav>
+
+    <form id="cargar">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" name="nombre" autocomplete="name" required maxlength="80">
+      <label for="correo">Correo</label>
+      <input id="correo" name="correo" type="email" autocomplete="email" required>
+      <label for="celular">Celular</label>
+      <input id="celular" name="celular" type="tel" autocomplete="tel" inputmode="tel" placeholder="09xx xxx xxx" required>
+      <label for="cantidad">Cuántas adhesiones compraste</label>
+      <input id="cantidad" name="cantidad" type="number" min="1" max="30" step="1" required>
+      <label for="comprobante">Comprobante SIPAP</label>
+      <input id="comprobante" name="comprobante" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" required>
+      <input class="sitio" tabindex="-1" autocomplete="off" id="sitio" name="sitio" aria-hidden="true">
+      <button type="submit">Enviar carga</button>
+      <div id="mensaje-carga" class="mensaje" hidden></div>
+    </form>
+
+    <form id="consultar" hidden>
+      <label for="correo-consulta">Correo</label>
+      <input id="correo-consulta" type="email" autocomplete="email" required>
+      <label for="celular-consulta">Celular</label>
+      <input id="celular-consulta" type="tel" autocomplete="tel" inputmode="tel" placeholder="09xx xxx xxx" required>
+      <button type="submit">Consultar</button>
+      <div id="mensaje-consulta" class="mensaje" hidden></div>
+      <div id="resultado" class="resultado" hidden></div>
+    </form>
+  </main>
+  <script>
+    var tabCargar = document.getElementById('tab-cargar');
+    var tabConsultar = document.getElementById('tab-consultar');
+    var formCargar = document.getElementById('cargar');
+    var formConsultar = document.getElementById('consultar');
+
+    function mostrar(cual) {
+      var esCarga = cual === 'cargar';
+      formCargar.hidden = !esCarga;
+      formConsultar.hidden = esCarga;
+      tabCargar.setAttribute('aria-selected', esCarga ? 'true' : 'false');
+      tabConsultar.setAttribute('aria-selected', esCarga ? 'false' : 'true');
+    }
+    tabCargar.addEventListener('click', function () { mostrar('cargar'); });
+    tabConsultar.addEventListener('click', function () { mostrar('consultar'); });
+
+    var API_URL = 'https://script.google.com/macros/s/AKfycbzC6ELnohTCCeD4SRaFdkvYncZV4L2WhxBCS7-4Huz3hS1ymVFcC0FMkZ3UuQcWuxUWtA/exec';
+
+    function llamarServidor(accion, datos, alExito, alError) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        var runner = google.script.run
+          .withSuccessHandler(alExito)
+          .withFailureHandler(alError);
+        if (accion === 'cargar') {
+          runner.guardarCarga(datos);
+        } else {
+          runner.consultar(datos.correo, datos.celular);
+        }
+        return;
+      }
+      fetch(API_URL, {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ accion: accion }, datos))
+      })
+        .then(function (resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.json();
+        })
+        .then(alExito)
+        .catch(alError);
+    }
+
+    function ponerMensaje(id, texto, clase) {
+      var caja = document.getElementById(id);
+      caja.hidden = false;
+      caja.className = 'mensaje ' + clase;
+      caja.textContent = texto;
+    }
+
+    formCargar.addEventListener('submit', function (evento) {
+      evento.preventDefault();
+      var boton = formCargar.querySelector('button');
+      var archivo = document.getElementById('comprobante').files[0];
+      if (!archivo) {
+        ponerMensaje('mensaje-carga', 'Adjuntá el comprobante SIPAP.', 'error');
+        return;
+      }
+      if (archivo.size > 5 * 1024 * 1024) {
+        ponerMensaje('mensaje-carga', 'El comprobante tiene que pesar hasta 5 MB.', 'error');
+        return;
+      }
+      boton.disabled = true;
+      ponerMensaje('mensaje-carga', 'Enviando…', 'aviso');
+      var lector = new FileReader();
+      lector.onerror = function () {
+        boton.disabled = false;
+        ponerMensaje('mensaje-carga', 'No pude leer el archivo.', 'error');
+      };
+      lector.onload = function () {
+        var partes = String(lector.result || '').split(',');
+        llamarServidor(
+          'cargar',
+          {
+            nombre: document.getElementById('nombre').value,
+            correo: document.getElementById('correo').value,
+            celular: document.getElementById('celular').value,
+            cantidad: document.getElementById('cantidad').value,
+            mime: archivo.type,
+            nombreArchivo: archivo.name,
+            tamano: archivo.size,
+            archivo: partes[1] || '',
+            sitio: document.getElementById('sitio').value
+          },
+          function (respuesta) {
+            boton.disabled = false;
+            if (!respuesta || !respuesta.ok) {
+              ponerMensaje('mensaje-carga', (respuesta && respuesta.error) || 'No se pudo enviar.', 'error');
+              return;
+            }
+            formCargar.reset();
+            ponerMensaje('mensaje-carga', 'Recibimos tu carga. Los números llegan por correo cuando el comprobante queda revisado.', 'ok');
+          },
+          function () {
+            boton.disabled = false;
+            ponerMensaje('mensaje-carga', 'No se pudo enviar. Intentá de nuevo.', 'error');
+          }
+        );
+      };
+      lector.readAsDataURL(archivo);
+    });
+
+    function textoNumeros(numeros) {
+      var copia = numeros.map(String);
+      if (copia.length === 1) return copia[0];
+      var ultimo = copia.pop();
+      return copia.join(', ') + ' y ' + ultimo;
+    }
+
+    formConsultar.addEventListener('submit', function (evento) {
+      evento.preventDefault();
+      var boton = formConsultar.querySelector('button');
+      var resultado = document.getElementById('resultado');
+      resultado.hidden = true;
+      resultado.replaceChildren();
+      boton.disabled = true;
+      ponerMensaje('mensaje-consulta', 'Buscando…', 'aviso');
+      llamarServidor(
+        'consultar',
+        {
+          correo: document.getElementById('correo-consulta').value,
+          celular: document.getElementById('celular-consulta').value
+        },
+        function (respuesta) {
+          boton.disabled = false;
+          var cargas = (respuesta && respuesta.cargas) || [];
+          if (!cargas.length) {
+            ponerMensaje('mensaje-consulta', 'No hay adhesiones con esos datos.', 'aviso');
+            return;
+          }
+          document.getElementById('mensaje-consulta').hidden = true;
+          cargas.forEach(function (carga) {
+            var articulo = document.createElement('article');
+            var titulo = document.createElement('strong');
+            titulo.textContent = carga.nombre || 'Tu carga';
+            var detalle = document.createElement('p');
+            var cantidad = Number(carga.cantidad) === 1 ? '1 adhesión' : carga.cantidad + ' adhesiones';
+            detalle.textContent = cantidad;
+            articulo.appendChild(titulo);
+            articulo.appendChild(detalle);
+            var numeros = document.createElement('p');
+            numeros.className = 'numeros';
+            numeros.textContent = carga.numeros && carga.numeros.length
+              ? textoNumeros(carga.numeros)
+              : 'Todavía sin número';
+            articulo.appendChild(numeros);
+            resultado.appendChild(articulo);
+          });
+          resultado.hidden = false;
+        },
+        function () {
+          boton.disabled = false;
+          ponerMensaje('mensaje-consulta', 'No se pudo consultar. Intentá de nuevo.', 'error');
+        }
+      );
+    });
+  </script>
+</body>
+</html>
