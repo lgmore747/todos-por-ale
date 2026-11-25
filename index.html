@@ -123,9 +123,9 @@
     <form id="cargar">
       <div class="transferencia">
         <strong>Datos para transferir</strong>
-        <p>Costo por adhesión: <b>a definir</b></p>
-        <p>Banco: <b>Sudameris</b></p>
-        <p>Alias (Celular): <b>0985 880 745</b> <button type="button" id="copiar-alias" class="copiar">Copiar</button></p>
+        <p>Costo por adhesión: <b>Gs. 50.000</b></p>
+        <p>Aplicación: <b>Mango</b></p>
+        <p>Alias (Cédula): <b>3492015</b> <button type="button" id="copiar-alias" class="copiar">Copiar</button></p>
         <p class="lema">«Hoy por Ale, mañana podés ser vos»</p>
       </div>
       <label for="nombre">Nombre</label>
@@ -212,7 +212,7 @@
         setTimeout(function () { btnCopiar.textContent = 'Copiar'; }, 2000);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText('0985880745').then(listo).catch(function () {});
+        navigator.clipboard.writeText('3492015').then(listo).catch(function () {});
       }
     });
 
